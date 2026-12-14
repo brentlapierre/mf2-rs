@@ -16,8 +16,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      # Installs the Rust version and components that rust-toolchain.toml names.
-      - run: rustup show active-toolchain || rustup toolchain install
+      # Uses the runner's stable Rust; the oldest supported version is `rust-version` in Cargo.toml.
+      - run: rustup show active-toolchain
       - uses: Swatinem/rust-cache@v2
       - run: cargo fmt --all --check
       - run: cargo clippy --all-targets --all-features -- -D warnings
