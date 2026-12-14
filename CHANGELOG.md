@@ -1,7 +1,7 @@
 # Changelog
 
 Each release lists what changed and, first, what breaks.
-Versions follow semver for 1.x: a breaking change bumps the minor version, anything else the patch.
+Versions follow semver: a breaking change bumps the major version, a new feature the minor, and a fix the patch.
 
 ## v1.0.0
 

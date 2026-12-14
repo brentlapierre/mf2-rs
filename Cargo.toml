@@ -11,6 +11,9 @@ keywords = ["messageformat", "mf2", "i18n", "l10n", "localization"]
 categories = ["internationalization", "localization", "parser-implementations"]
 exclude = [".github/", "fuzz/"]
 
+[package.metadata.docs.rs]
+all-features = true
+
 [features]
 default = ["dimension"]
 # The `:date`, `:time` and `:datetime` functions.
