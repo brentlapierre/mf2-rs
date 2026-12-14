@@ -1,0 +1,69 @@
+name: Release
+
+# Pushing a `vX.Y.Z` tag publishes a GitHub release for that version, once the tag, the crate version and the changelog agree and CI passes on the tagged commit.
+# See CONTRIBUTING.md.
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: verify tag
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Tag matches the crate version
+        run: |
+          tag="${GITHUB_REF_NAME}"
+          version="$(awk -F'"' '/^\[package\]/{p=1} p && /^version = /{print $2; exit}' Cargo.toml)"
+          if [ "v${version}" != "${tag}" ]; then
+            echo "::error::tag ${tag} does not match crate version ${version}"
+            exit 1
+          fi
+      - name: Tag is on main
+        run: |
+          if ! git merge-base --is-ancestor "${GITHUB_SHA}" origin/main; then
+            echo "::error::${GITHUB_REF_NAME} is not on main"
+            exit 1
+          fi
+      - name: Changelog has a section for the tag
+        run: |
+          awk -v heading="## ${GITHUB_REF_NAME}" '$0 == heading {f=1; next} /^## /{f=0} f' CHANGELOG.md > notes.md
+          if ! grep -q '[^[:space:]]' notes.md; then
+            echo "::error::CHANGELOG.md has no '## ${GITHUB_REF_NAME}' section"
+            exit 1
+          fi
+      - uses: actions/upload-artifact@v7
+        with:
+          name: release-notes
+          path: notes.md
+
+  ci:
+    needs: verify
+    uses: ./.github/workflows/ci.yml
+
+  release:
+    name: publish release
+    needs: [verify, ci]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: release-notes
+      - name: Create the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${GITHUB_REF_NAME}" \
+            --repo "${GITHUB_REPOSITORY}" \
+            --verify-tag \
+            --title "${GITHUB_REF_NAME}" \
+            --notes-file notes.md

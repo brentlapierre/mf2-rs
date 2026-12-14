@@ -1,0 +1,7 @@
+target/
+
+# What the fuzzer writes: its build, the inputs it has collected and the ones that crashed.
+fuzz/target/
+fuzz/corpus/
+fuzz/artifacts/
+fuzz/coverage/

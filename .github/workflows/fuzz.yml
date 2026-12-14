@@ -1,0 +1,46 @@
+name: Fuzz
+
+# Runs each fuzz target for ten minutes every week, and when started by hand.
+# A crash fails the run and the input that caused it is kept as an artifact.
+# See CONTRIBUTING.md.
+
+on:
+  schedule:
+    - cron: '17 4 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  fuzz:
+    name: fuzz ${{ matrix.target }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [parse, format]
+    steps:
+      - uses: actions/checkout@v7
+      # The fuzzer needs nightly; the seeding step below uses the version rust-toolchain.toml names.
+      - run: rustup toolchain install nightly --profile minimal
+      - run: rustup show active-toolchain || rustup toolchain install
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: |
+            .
+            fuzz
+      - run: cargo install cargo-fuzz --version 0.13.2 --locked
+      - name: Start from the messages of the test suite
+        run: cargo test --test robustness seed_fuzz_corpus -- --ignored
+      - name: Fuzz
+        run: cargo +nightly fuzz run ${{ matrix.target }} -- -max_total_time=600 -timeout=10 -dict=fuzz/mf2.dict
+      - name: Keep the input that crashed
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: fuzz-${{ matrix.target }}-crash
+          path: fuzz/artifacts
