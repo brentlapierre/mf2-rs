@@ -25,9 +25,9 @@ jobs:
         target: [parse, format]
     steps:
       - uses: actions/checkout@v7
-      # The fuzzer needs nightly; the seeding step below uses the version rust-toolchain.toml names.
+      # The fuzzer needs nightly; the seeding step below uses the runner's stable Rust.
       - run: rustup toolchain install nightly --profile minimal
-      - run: rustup show active-toolchain || rustup toolchain install
+      - run: rustup show active-toolchain
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: |

@@ -2,7 +2,7 @@
 
 ## Building and testing
 
-The Rust version is pinned in `rust-toolchain.toml`, and `rustup` installs it on the first build.
+The crate builds on stable Rust; the oldest supported version is the `rust-version` in `Cargo.toml` (1.88).
 
 ```sh
 cargo fmt --all --check
