@@ -3,7 +3,6 @@ name = "mf2-rs"
 version = "1.0.0"
 edition = "2024"
 rust-version = "1.100"
-publish = false
 description = "A parser and formatter for Unicode MessageFormat 2, with numbers, currencies, dates and plural rules from ICU4X"
 license = "MIT OR Apache-2.0"
 repository = "https://github.com/brentlapierre/mf2-rs"
