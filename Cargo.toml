@@ -1,6 +1,6 @@
 [package]
 name = "mf2-rs"
-version = "1.0.0"
+version = "1.0.1"
 edition = "2024"
 rust-version = "1.88"
 description = "A parser and formatter for Unicode MessageFormat 2, with numbers, currencies, dates and plural rules from ICU4X"

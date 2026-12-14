@@ -3,6 +3,10 @@
 Each release lists what changed and, first, what breaks.
 Versions follow semver: a breaking change bumps the major version, a new feature the minor, and a fix the patch.
 
+## v1.0.1
+
+- Update minimum supported Rust version to 1.88 and remove the rust-toolchain.toml file.
+
 ## v1.0.0
 
 - A parser and formatter for Unicode MessageFormat 2 that follows the specification: its syntax, its data model rules, fallback values, pattern selection and the default handling of text direction.
